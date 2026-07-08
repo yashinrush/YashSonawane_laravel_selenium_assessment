@@ -1,85 +1,74 @@
-# Assignment Completion Walkthrough
+# Laravel & Web Automation Assessment
 
-This document details the successful completion of the three required tasks for setting up the Laravel project, implementing Selenium browser automation, and integrating the calendar HTML template page.
-
----
-
-## Task 1: Laravel Project Setup & Database Import
-
-### 1. Database Configuration
-* Since the system's default MySQL service (listening on port `3306`) was password-protected, we configured XAMPP's MySQL server to listen on port `3307` and ran it standalone.
-* We created the database named `myad` and resolved an incompatible database collation issue. The original SQL dump had the `utf8mb4_0900_ai_ci` collation (MySQL 8.0+ specific). We updated it to `utf8mb4_unicode_ci` to match XAMPP's MariaDB/MySQL engine compatibility.
-* We imported `db/db.sql` successfully:
-  ```powershell
-  & "C:\xampp\mysql\bin\mysql.exe" -u root -h 127.0.0.1 -P 3307 myad < db\db.sql
-  ```
-
-### 2. Laravel Setup & Code Fixes
-* **Missing Autoload Files**: Created empty PHP files for `app/helpers.php` and `app/helpers2.php` to prevent the Composer autoloader from throwing errors.
-* **Environment Configuration**: Set database connection settings in `.env` to target the active server port `3307`:
-  ```ini
-  DB_CONNECTION=mysql
-  DB_HOST=127.0.0.1
-  DB_PORT=3307
-  DB_DATABASE=myad
-  DB_USERNAME=root
-  DB_PASSWORD=
-  APP_URL=http://127.0.0.1:8000/
-  ```
-* **Dynamic Route Group Host**: Modified [web.php](file:///c:/Users/ASUS/Desktop/assignmen/main-laravel/main-laravel/routes/web.php) to use a dynamic domain based on the `APP_URL` environment setting instead of the hardcoded domain `da.adlynk.in`. This allowed local testing on `127.0.0.1`.
-* **Started Laravel Server**: Started the Laravel server using `artisan serve` on port `8000`.
-
-### 3. Login Page Verification
-* The login page loads correctly at `http://127.0.0.1:8000/login`.
-
-#### Login Page Screenshot
-![Laravel Login Page](file:///C:/Users/ASUS/.gemini/antigravity-ide/brain/ea6d6750-3571-4c41-831c-3dcffa94dcf4/login_page_1783529023419.png)
+This repository contains the completed tasks for the Laravel, Database, and Python Selenium automation assessment. 
 
 ---
 
-## Task 2: Python Selenium Automation
+## Task Outputs & Project Layout
 
-We created a Selenium script to automate opening the login page, filling in random credentials, and submitting.
+The repository is structured as follows:
 
-* **Script Location**: [automate_login.py](file:///c:/Users/ASUS/Desktop/assignmen/automate_login.py)
-* **Design Features**:
-  * Automatically generates a random email and alphanumeric password.
-  * Launches **Google Chrome** with a fallback to **Microsoft Edge** to guarantee cross-browser compatibility.
-  * Locates the input fields using `By.ID` (`email` and `password`).
-  * Inputs the random credentials and pauses for 3 seconds so the values are visible.
-  * Clicks the login submit button.
-  * Quits the driver session after completion.
+* **[automate_login.py](automate_login.py)**: Python Selenium script that automates loading the login page, generating random email/password inputs, and submitting.
+* **[submission.md](submission.md)**: Submission document outlining the technical approach and troubleshooting steps taken.
+* **[main-laravel/](main-laravel/)**: The Laravel project folder.
+  * **Database SQL Dump**: The corrected database file is located at `main-laravel/main-laravel/db/db.sql` (configured with `utf8mb4_unicode_ci` for database engine compatibility).
+  * **Login View**: `main-laravel/main-laravel/resources/views/caller/auth/login.blade.php`
+  * **Integrated Calendar View**: `main-laravel/main-laravel/resources/views/app-calendar.blade.php`
+  * **Routes**: `/login` and `/html-page` (defined in `main-laravel/main-laravel/routes/web.php`).
+  * **Autoloader Helpers**: Custom helpers defined in `main-laravel/main-laravel/app/helpers.php` and `helpers2.php`.
 
-### Execution Log Output:
-```text
-Launching browser...
-Navigating to http://127.0.0.1:8000/login...
-Locating form fields...
-Entering email: li9vty6d@jaqpz.com
-Entering password: 3zdlUMwVuo
-Submitting login form...
-Automation completed successfully.
-Closing the browser...
+---
+
+## Setup & Running Locally
+
+### 1. Database Setup
+1. Create a MySQL database named `myad`.
+2. Import the SQL dump located at `main-laravel/main-laravel/db/db.sql`:
+   ```bash
+   mysql -u root -p myad < main-laravel/main-laravel/db/db.sql
+   ```
+
+### 2. Laravel Environment Configuration
+1. Open `main-laravel/main-laravel/.env`.
+2. Configure your local database credentials and server port:
+   ```ini
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3307          # Update to your local MySQL port (e.g. 3306 or 3307)
+   DB_DATABASE=myad
+   DB_USERNAME=root
+   DB_PASSWORD=
+   APP_URL=http://127.0.0.1:8000/
+   ```
+
+### 3. Run the Development Server
+1. Navigate to the Laravel project directory:
+   ```bash
+   cd main-laravel/main-laravel
+   ```
+2. Start the artisan server:
+   ```bash
+   php artisan serve --host=127.0.0.1 --port=8000
+   ```
+3. Open your browser and navigate to:
+   * **Login Page**: `http://127.0.0.1:8000/login`
+   * **Calendar Page**: `http://127.0.0.1:8000/html-page`
+
+---
+
+## Running the Selenium Automation Script
+
+The script requires Python 3 and the `selenium` library.
+
+### 1. Install Dependencies
+```bash
+pip install selenium
 ```
 
----
+### 2. Run the Script
+From the root directory, execute:
+```bash
+python automate_login.py
+```
 
-## Task 3: Integrating the HTML Calendar Page
-
-We extracted the HTML template and integrated the calendar page as a Laravel route.
-
-* **Template View Created**: Processed `html/vertical-menu-template/app-calendar.html` and saved it as [app-calendar.blade.php](file:///c:/Users/ASUS/Desktop/assignmen/main-laravel/main-laravel/resources/views/app-calendar.blade.php).
-* **Relative Path Refactoring**: Replaced all relative asset paths (`../../assets/`) inside the HTML code with `{{config('app.url')}}assets/` to correctly load CSS, JS, font, and image files from the Laravel `public/assets` directory.
-* **Route Definition**: Registered the `/html-page` route inside the domain route group in [web.php](file:///c:/Users/ASUS/Desktop/assignmen/main-laravel/main-laravel/routes/web.php):
-  ```php
-  Route::get('html-page', function () {
-      return view('app-calendar');
-  });
-  ```
-* **Verification**: Navigated to `http://127.0.0.1:8000/html-page` in the browser, showing that all scripts (FullCalendar) and styling assets load cleanly.
-
-#### Calendar Page Screenshot (Initial View)
-![Calendar Page Loaded](file:///C:/Users/ASUS/.gemini/antigravity-ide/brain/ea6d6750-3571-4c41-831c-3dcffa94dcf4/calendar_loaded_1783529360170.png)
-
-#### Calendar Page Screenshot (Grid View)
-![Calendar Page Grid View](file:///C:/Users/ASUS/.gemini/antigravity-ide/brain/ea6d6750-3571-4c41-831c-3dcffa94dcf4/calendar_grid_visible_1783529370052.png)
+* **Note**: The script will automatically try to run with **Google Chrome**. If Chrome is not installed, it has a built-in fallback to use **Microsoft Edge**.
