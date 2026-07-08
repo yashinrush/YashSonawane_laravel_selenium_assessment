@@ -1,0 +1,16 @@
+# Dependencies
+/main-laravel/main-laravel/vendor/
+/main-laravel/main-laravel/node_modules/
+/template-html/
+
+# Environment configurations
+/main-laravel/main-laravel/.env
+
+# Local IDE folders
+.idea/
+.vscode/
+
+# System / logs
+*.log
+Thumbs.db
+Desktop.ini
